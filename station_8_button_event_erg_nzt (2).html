@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weihnachtsgeschenk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090d16;
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Subtiler Hintergrund-Glow im Dark Mode */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 65% 45% at 50% -10%, rgba(99, 102, 241, 0.22), transparent 70%),
+        radial-gradient(ellipse 45% 35% at 85% 25%, rgba(34, 211, 238, 0.14), transparent 65%),
+        radial-gradient(ellipse 45% 35% at 15% 80%, rgba(79, 70, 229, 0.14), transparent 65%);
+    }
+
+    /* Glas-Optik für Stationen */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.84), rgba(9, 13, 22, 0.92));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow:
+        0 20px 50px -12px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .station-card {
+      display: none;
+    }
+
+    .station-card.active {
+      display: block;
+      animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .hint-panel {
+      display: none;
+    }
+
+    .hint-panel.open {
+      display: block;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="relative z-10 mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+    <!-- Kopfbereich -->
+    <header class="glass-card rounded-3xl p-6 sm:p-8 mb-6">
+      <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+        Habe mir bisschen was Ähnliches ausgedacht wie du, wobei ich sagen muss, dass es komplett unabhängig von dir war :) Wäre mein Geburtstagsgeschenk nicht rechtzeitig bei mir daheim angekommen, hätte ich es dir da schon geschenkt, aber das mit dem Rätsel hab ich mir abgeschaut haha. Also … es geht wohin, aaaber du müsstest erst hier bisschen was rätseln, damit du es bekommst. Sonst ist es ja zu leicht.
+      </p>
+    </header>
+
+    <!-- Station 1: AIDA -->
+    <section id="station-1" class="station-card active glass-card rounded-3xl p-6 sm:p-8 mb-5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Station 1</span>
+        <span id="status-1" class="rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-medium text-slate-300">Offen</span>
+      </div>
+      <h2 class="text-2xl font-bold text-white mb-2">AIDA</h2>
+      <p class="text-slate-300 text-sm sm:text-base mb-5">
+        Nenne alle drei Häfen außer Warnemünde, die wir mit AIDA angelaufen sind (Reihenfolge egal).
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <div>
+          <label for="port-1" class="block text-xs font-medium text-slate-400 mb-1.5">Hafen 1</label>
+          <input id="port-1" type="text" autocomplete="off" placeholder="Hafen eingeben"
+            class="w-full rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+          <p id="hint-port-1" class="hidden mt-1 text-xs text-rose-300"></p>
+        </div>
+        <div>
+          <label for="port-2" class="block text-xs font-medium text-slate-400 mb-1.5">Hafen 2</label>
+          <input id="port-2" type="text" autocomplete="off" placeholder="Hafen eingeben"
+            class="w-full rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+          <p id="hint-port-2" class="hidden mt-1 text-xs text-rose-300"></p>
+        </div>
+        <div>
+          <label for="port-3" class="block text-xs font-medium text-slate-400 mb-1.5">Hafen 3</label>
+          <input id="port-3" type="text" autocomplete="off" placeholder="Hafen eingeben"
+            class="w-full rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+          <p id="hint-port-3" class="hidden mt-1 text-xs text-rose-300"></p>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="dj-input" class="block text-xs font-medium text-slate-400 mb-1.5">Wie hieß der beste DJ vom Schiff?</label>
+        <input id="dj-input" type="text" autocomplete="off" placeholder="DJ-Name eingeben"
+          class="w-full rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+        <p id="hint-dj" class="hidden mt-1 text-xs text-rose-300"></p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 mb-5">
+        <div class="flex items-center justify-between gap-3 mb-2">
+          <label for="yoga-days" class="text-sm font-medium text-slate-200">
+            Schätzung: Wann war der letzte Chat in Yoga Mäuse?
+          </label>
+          <span id="yoga-days-label" class="font-mono text-sm font-bold text-cyan-300">30 Tage</span>
+        </div>
+        <input id="yoga-days" type="range" min="0" max="60" value="30" step="1"
+          class="w-full accent-cyan-400 cursor-pointer" />
+        <div class="flex justify-between text-xs text-slate-500 mt-1">
+          <span>0 Tage</span>
+          <span>30 Tage</span>
+          <span>60 Tage</span>
+        </div>
+      </div>
+
+      <button id="btn-check-1" type="button"
+        class="rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20 hover:opacity-95 active:scale-[0.99] transition">
+        Prüfen
+      </button>
+      <div id="fb-1" class="hidden mt-4 rounded-xl px-4 py-3 text-sm"></div>
+    </section>
+
+    <!-- Station 2: Tiere -->
+    <section id="station-2" class="station-card glass-card rounded-3xl p-6 sm:p-8 mb-5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Station 2</span>
+        <span id="status-2" class="rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-medium text-slate-300">Offen</span>
+      </div>
+
+      <div class="mb-4">
+        <label for="animal-1" class="block text-xs font-medium text-slate-400 mb-1.5">
+          1. Welches Tier kann auch eine Ente sein?
+        </label>
+        <input id="animal-1" type="text" autocomplete="off" placeholder="Antwort eingeben"
+          class="w-full rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+        <p id="hint-animal-1" class="hidden mt-1 text-xs text-rose-300"></p>
+      </div>
+
+      <div class="mb-5">
+        <div class="flex items-center justify-between gap-3 mb-1.5">
+          <label for="animal-2" class="text-xs font-medium text-slate-400">
+            2. Über welche Art von Hai haben wir beim Einlaufen in den Oslofjord geredet?
+          </label>
+          <button id="btn-hint-2" type="button"
+            class="shrink-0 rounded-full border border-cyan-400/35 bg-cyan-500/10 px-3 py-0.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20 transition">
+            Tipp
+          </button>
+        </div>
+        <div id="hint-panel-2" class="hint-panel mb-2 rounded-xl border border-cyan-500/25 bg-cyan-950/30 px-3.5 py-2 text-xs text-cyan-200">
+          Er hat im Namen den Namen eines Landes.
+        </div>
+        <input id="animal-2" type="text" autocomplete="off" placeholder="Haiart eingeben"
+          class="w-full rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+        <p id="hint-animal-2" class="hidden mt-1 text-xs text-rose-300"></p>
+      </div>
+
+      <button id="btn-check-2" type="button"
+        class="rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20 hover:opacity-95 active:scale-[0.99] transition">
+        Prüfen
+      </button>
+      <div id="fb-2" class="hidden mt-4 rounded-xl px-4 py-3 text-sm"></div>
+    </section>
+
+    <!-- Station 3: Geografie -->
+    <section id="station-3" class="station-card glass-card rounded-3xl p-6 sm:p-8 mb-5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Station 3</span>
+        <span id="status-3" class="rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-medium text-slate-300">Offen</span>
+      </div>
+      <p class="text-slate-300 text-sm sm:text-base mb-5">
+        Wähle <span class="font-mono text-cyan-300">&lt;</span> oder <span class="font-mono text-cyan-300">&gt;</span> für das Verhältnis der Fläche des linken Landes zur Fläche des rechten Landes.
+      </p>
+
+      <div class="space-y-3.5 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 px-4 py-3">
+          <span class="text-sm font-medium text-white">1. Slowenien</span>
+          <div class="flex items-center gap-2" role="group" aria-label="Flächenvergleich Slowenien und Kroatien">
+            <button type="button" data-geo-pair="1" data-op="<"
+              class="geo-op-btn rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-1.5 font-mono text-sm font-bold text-slate-200 hover:border-cyan-400 hover:text-cyan-300 transition">
+              &lt;
+            </button>
+            <button type="button" data-geo-pair="1" data-op=">"
+              class="geo-op-btn rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-1.5 font-mono text-sm font-bold text-slate-200 hover:border-cyan-400 hover:text-cyan-300 transition">
+              &gt;
+            </button>
+          </div>
+          <span class="text-sm font-medium text-white">Kroatien</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 px-4 py-3">
+          <span class="text-sm font-medium text-white">2. Belgien</span>
+          <div class="flex items-center gap-2" role="group" aria-label="Flächenvergleich Belgien und Luxemburg">
+            <button type="button" data-geo-pair="2" data-op="<"
+              class="geo-op-btn rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-1.5 font-mono text-sm font-bold text-slate-200 hover:border-cyan-400 hover:text-cyan-300 transition">
+              &lt;
+            </button>
+            <button type="button" data-geo-pair="2" data-op=">"
+              class="geo-op-btn rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-1.5 font-mono text-sm font-bold text-slate-200 hover:border-cyan-400 hover:text-cyan-300 transition">
+              &gt;
+            </button>
+          </div>
+          <span class="text-sm font-medium text-white">Luxemburg</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 px-4 py-3">
+          <span class="text-sm font-medium text-white">3. Schweiz</span>
+          <div class="flex items-center gap-2" role="group" aria-label="Flächenvergleich Schweiz und Dänemark">
+            <button type="button" data-geo-pair="3" data-op="<"
+              class="geo-op-btn rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-1.5 font-mono text-sm font-bold text-slate-200 hover:border-cyan-400 hover:text-cyan-300 transition">
+              &lt;
+            </button>
+            <button type="button" data-geo-pair="3" data-op=">"
+              class="geo-op-btn rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-1.5 font-mono text-sm font-bold text-slate-200 hover:border-cyan-400 hover:text-cyan-300 transition">
+              &gt;
+            </button>
+          </div>
+          <span class="text-sm font-medium text-white">Dänemark</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 px-4 py-3">
+          <span class="text-sm font-medium text-white">4. Portugal</span>
+          <div class="flex items-center gap-2" role="group" aria-label="Flächenvergleich Portugal und Niederlande">
+            <button type="button" data-geo-pair="4" data-op="<"
+              class="geo-op-btn rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-1.5 font-mono text-sm font-bold text-slate-200 hover:border-cyan-400 hover:text-cyan-300 transition">
+              &lt;
+            </button>
+            <button type="button" data-geo-pair="4" data-op=">"
+              class="geo-op-btn rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-1.5 font-mono text-sm font-bold text-slate-200 hover:border-cyan-400 hover:text-cyan-300 transition">
+              &gt;
+            </button>
+          </div>
+          <span class="text-sm font-medium text-white">Niederlande</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 px-4 py-3">
+          <span class="text-sm font-medium text-white">5. Irland</span>
+          <div class="flex items-center gap-2" role="group" aria-label="Flächenvergleich Irland und Österreich">
+            <button type="button" data-geo-pair="5" data-op="<"
+              class="geo-op-btn rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-1.5 font-mono text-sm font-bold text-slate-200 hover:border-cyan-400 hover:text-cyan-300 transition">
+              &lt;
+            </button>
+            <button type="button" data-geo-pair="5" data-op=">"
+              class="geo-op-btn rounded-xl border border-slate-700 bg-slate-800/90 px-4 py-1.5 font-mono text-sm font-bold text-slate-200 hover:border-cyan-400 hover:text-cyan-300 transition">
+              &gt;
+            </button>
+          </div>
+          <span class="text-sm font-medium text-white">Österreich</span>
+        </div>
+      </div>
+
+      <button id="btn-check-3" type="button"
+        class="rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20 hover:opacity-95 active:scale-[0.99] transition">
+        Prüfen
+      </button>
+      <div id="fb-3" class="hidden mt-4 rounded-xl px-4 py-3 text-sm"></div>
+    </section>
+
+    <!-- Station 4: Flaggen-Quiz -->
+    <section id="station-4" class="station-card glass-card rounded-3xl p-6 sm:p-8 mb-5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Station 4</span>
+        <span id="status-4" class="rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-medium text-slate-300">Offen</span>
+      </div>
+
+      <div class="mb-4">
+        <label for="flag-q1" class="block text-xs font-medium text-slate-400 mb-1.5">
+          1. In welcher Nationalflagge ist ein Drache zu finden?
+        </label>
+        <input id="flag-q1" type="text" autocomplete="off" placeholder="Land eingeben"
+          class="w-full rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+        <p id="hint-flag-1" class="hidden mt-1 text-xs text-rose-300"></p>
+      </div>
+
+      <div class="mb-4">
+        <label for="flag-q2" class="block text-xs font-medium text-slate-400 mb-1.5">
+          2. Nenne ein Land mit Pink (bzw. Rosa) im Wappen/in der Flagge.
+        </label>
+        <input id="flag-q2" type="text" autocomplete="off" placeholder="Land eingeben"
+          class="w-full rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+        <p id="hint-flag-2" class="hidden mt-1 text-xs text-rose-300"></p>
+      </div>
+
+      <div class="mb-5">
+        <label for="flag-q3" class="block text-xs font-medium text-slate-400 mb-1.5">
+          3. Welches Land hat die einzige nicht-rechteckige Nationalflagge der Welt?
+        </label>
+        <input id="flag-q3" type="text" autocomplete="off" placeholder="Land eingeben"
+          class="w-full rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+        <p id="hint-flag-3" class="hidden mt-1 text-xs text-rose-300"></p>
+      </div>
+
+      <button id="btn-check-4" type="button"
+        class="rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20 hover:opacity-95 active:scale-[0.99] transition">
+        Prüfen
+      </button>
+      <div id="fb-4" class="hidden mt-4 rounded-xl px-4 py-3 text-sm"></div>
+    </section>
+
+    <!-- Station 5: Persönliche Schätzfragen -->
+    <section id="station-5" class="station-card glass-card rounded-3xl p-6 sm:p-8 mb-5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Station 5</span>
+        <span id="status-5" class="rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-medium text-slate-300">Offen</span>
+      </div>
+
+      <div class="mb-4">
+        <label for="travel-seconds" class="block text-xs font-medium text-slate-400 mb-1.5">
+          1. Wie viele Sekunden braucht man ca. von Dorndorf nach Mühlheim?
+        </label>
+        <input id="travel-seconds" type="text" inputmode="numeric" autocomplete="off" placeholder="Sekunden eingeben"
+          class="w-full rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+        <p id="hint-travel-seconds" class="hidden mt-1 text-xs text-rose-300"></p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 mb-5">
+        <div class="flex items-center justify-between gap-3 mb-2">
+          <label for="know-days" class="text-sm font-medium text-slate-200">
+            2. Seit wie vielen Tagen kennen wir uns (erstes Mal geredet, Stand 30. Dezember)?
+          </label>
+          <span id="know-days-label" class="font-mono text-sm font-bold text-cyan-300">125 Tage</span>
+        </div>
+        <input id="know-days" type="range" min="0" max="250" value="125" step="1"
+          class="w-full accent-cyan-400 cursor-pointer" />
+        <div class="flex justify-between text-xs text-slate-500 mt-1">
+          <span>0 Tage</span>
+          <span>125 Tage</span>
+          <span>250 Tage</span>
+        </div>
+      </div>
+
+      <button id="btn-check-5" type="button"
+        class="rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20 hover:opacity-95 active:scale-[0.99] transition">
+        Prüfen
+      </button>
+      <div id="fb-5" class="hidden mt-4 rounded-xl px-4 py-3 text-sm"></div>
+    </section>
+
+    <!-- Station 6: Erinnerungen -->
+    <section id="station-6" class="station-card glass-card rounded-3xl p-6 sm:p-8 mb-5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Station 6</span>
+        <span id="status-6" class="rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-medium text-slate-300">Offen</span>
+      </div>
+
+      <div class="mb-4">
+        <div class="flex items-center justify-between gap-3 mb-1.5">
+          <label for="stuttgart-food" class="text-xs font-medium text-slate-400">
+            1. Erinnerst du dich noch, wo wir das erste Mal in Stuttgart essen waren?
+          </label>
+        </div>
+        <input id="stuttgart-food" type="text" autocomplete="off" placeholder="Antwort eingeben"
+          class="w-full rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+        <p id="hint-stuttgart-food" class="hidden mt-1 text-xs text-rose-300"></p>
+      </div>
+
+      <div class="mb-5">
+        <label for="langos-topping" class="block text-xs font-medium text-slate-400 mb-1.5">
+          3. Nenne eine Zutat, die auf Lángos kommen kann.
+        </label>
+        <input id="langos-topping" type="text" autocomplete="off" placeholder="Zutat eingeben"
+          class="w-full rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+        <p id="hint-langos-topping" class="hidden mt-1 text-xs text-rose-300"></p>
+      </div>
+
+      <button id="btn-check-6" type="button"
+        class="rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20 hover:opacity-95 active:scale-[0.99] transition">
+        Prüfen
+      </button>
+      <div id="fb-6" class="hidden mt-4 rounded-xl px-4 py-3 text-sm"></div>
+    </section>
+
+    <!-- Station 7: Das Land -->
+    <section id="station-7" class="station-card glass-card rounded-3xl p-6 sm:p-8 mb-5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Station 7</span>
+        <span id="status-7" class="rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-medium text-slate-300">Offen</span>
+      </div>
+      <div class="mb-5">
+        <label for="country-answer" class="block text-xs font-medium text-slate-400 mb-1.5">
+          Weißt du das Land?
+        </label>
+        <input id="country-answer" type="text" autocomplete="off" placeholder="Land eingeben"
+          class="w-full rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+        <p id="hint-country-answer" class="hidden mt-1 text-xs text-rose-300"></p>
+      </div>
+
+      <button id="btn-check-7" type="button"
+        class="rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20 hover:opacity-95 active:scale-[0.99] transition">
+        Prüfen
+      </button>
+      <div id="fb-7" class="hidden mt-4 rounded-xl px-4 py-3 text-sm"></div>
+    </section>
+
+    <!-- Station 8: Finale -->
+    <section id="station-8" class="station-card glass-card rounded-3xl p-6 sm:p-8 mb-5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Station 8</span>
+        <span id="status-8" class="rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-medium text-slate-300">Offen</span>
+      </div>
+      <div class="mb-5">
+        <label for="city-answer" class="block text-xs font-medium text-slate-400 mb-1.5">
+          Welche Stadt?
+        </label>
+        <input id="city-answer" type="text" autocomplete="off" placeholder="Stadt eingeben"
+          class="w-full rounded-xl border border-slate-700/80 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+        <p id="hint-city-answer" class="hidden mt-1 text-xs text-rose-300"></p>
+      </div>
+
+      <button id="btn-check-8" type="button"
+        class="rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20 hover:opacity-95 active:scale-[0.99] transition">
+        Prüfen
+      </button>
+      <div id="fb-8" class="hidden mt-4 rounded-xl px-4 py-3 text-sm"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const PORT_GROUPS = {
+        aarhus: ['aarhus', 'arhus'],
+        goteborg: ['goteborg', 'goeteborg', 'gothenburg', 'goteburg', 'goeteburg'],
+        oslo: ['oslo']
+      };
+
+      const VALID_DJS = ['djsnwdrop', 'snwdrop', 'djsnowdrop', 'snowdrop', 'djsnowpdrop', 'snowpdrop'];
+      const VALID_ANIMAL_1 = ['allevoogel', 'allevoegel', 'voegel', 'voogel', 'alles', 'alle', 'jedes', 'gaense', 'ganse'];
+      const VALID_ANIMAL_2 = ['groenlandhai', 'gronlandhai'];
+
+      const GEO_SOLUTIONS = {
+        1: '<',
+        2: '>',
+        3: '<',
+        4: '>',
+        5: '<'
+      };
+      const geoSelections = {};
+
+      const FLAG_Q1 = ['bhutan'];
+      const FLAG_Q2 = ['spanien', 'mexiko'];
+      const FLAG_Q3 = ['nepal'];
+      const VALID_STUTTGART_FOOD = ['vapiano'];
+      const VALID_GOTEBORG_ITEM = ['zimtschnecke', 'zimtschnecken', 'kanelbulle', 'riesenzimtschnecke'];
+      const VALID_LANGOS_TOPPINGS = [
+        'schmand', 'schand', 'sauerrahm', 'cremefraiche', 'knoblauch', 'knoblauchoel', 'knoblauchbutter',
+        'kaese', 'kase', 'speck', 'schinken', 'zwiebel', 'zwiebeln', 'fruehlingszwiebeln', 'lauch',
+        'krauter', 'kraeuter', 'schnittlauch', 'petersilie', 'rucola', 'tomate', 'tomaten',
+        'paprika', 'jalapeno', 'jalapenos', 'chili', 'mais', 'oliven', 'feta', 'mozzarella',
+        'gouda', 'cheddar', 'parmesan', 'nutella', 'zimt', 'zucker', 'puderzucker', 'marmelade',
+        'salz', 'pfeffer', 'salami', 'fleisch'
+      ];
+      const VALID_COUNTRY = ['belgien', 'belgium'];
+      const VALID_CITY = ['bruessel', 'brussel', 'brussels', 'bruxelles'];
+      function normalizeText(value) {
+        return String(value || '')
+          .toLowerCase()
+          .trim()
+          .replace(/ä/g, 'ae')
+          .replace(/ö/g, 'oe')
+          .replace(/ü/g, 'ue')
+          .replace(/å/g, 'a')
+          .replace(/ø/g, 'o')
+          .replace(/ß/g, 'ss')
+          .replace(/\b(hafen|port|stadt|der|die|das|ein|eine)\b/g, '')
+          .replace(/[^a-z0-9]/g, '');
+      }
+
+      function normalizeCompact(value) {
+        return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      }
+
+      function identifyPort(raw) {
+        const norm = normalizeText(raw);
+        if (!norm) return null;
+        for (const [key, aliases] of Object.entries(PORT_GROUPS)) {
+          if (aliases.includes(norm)) return key;
+        }
+        return null;
+      }
+
+      function setFieldState(input, isValid, hintId, message) {
+        const hintEl = document.getElementById(hintId);
+        if (input) {
+          input.classList.remove('border-emerald-500/70', 'border-rose-500/70');
+          input.classList.add(isValid ? 'border-emerald-500/70' : 'border-rose-500/70');
+        }
+        if (hintEl) {
+          if (isValid || !message) {
+            hintEl.textContent = '';
+            hintEl.classList.add('hidden');
+          } else {
+            hintEl.textContent = message;
+            hintEl.classList.remove('hidden');
+          }
+        }
+      }
+
+      function decryptVigenere(text, key) {
+        const cleanKey = String(key || '').toUpperCase().replace(/[^A-Z]/g, '');
+        if (!cleanKey) return text;
+        let ki = 0;
+        return String(text || '').toUpperCase().replace(/[A-Z]/g, (ch) => {
+          const c = ch.charCodeAt(0) - 65;
+          const k = cleanKey.charCodeAt(ki % cleanKey.length) - 65;
+          ki++;
+          return String.fromCharCode(((c - k + 26) % 26) + 65);
+        });
+      }
+
+      function unlockStation(num) {
+        const el = document.getElementById('station-' + num);
+        if (!el) return;
+        el.classList.add('active');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      function markStationSolved(num) {
+        const statusEl = document.getElementById('status-' + num);
+        if (!statusEl) return;
+        statusEl.textContent = 'Gelöst';
+        statusEl.className = 'rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300';
+      }
+
+      function setFeedback(id, type, message) {
+        const fb = document.getElementById(id);
+        if (!fb) return;
+        fb.classList.remove('hidden', 'border-emerald-500/40', 'bg-emerald-500/15', 'text-emerald-200', 'border-rose-500/40', 'bg-rose-500/15', 'text-rose-200');
+        if (type === 'ok') {
+          fb.classList.add('border', 'border-emerald-500/40', 'bg-emerald-500/15', 'text-emerald-200');
+        } else {
+          fb.classList.add('border', 'border-rose-500/40', 'bg-rose-500/15', 'text-rose-200');
+        }
+        fb.textContent = message;
+      }
+
+      function updateYogaLabel() {
+        const slider = document.getElementById('yoga-days');
+        const label = document.getElementById('yoga-days-label');
+        if (!slider || !label) return;
+        const val = Number(slider.value);
+        label.textContent = val === 1 ? '1 Tag' : val + ' Tage';
+      }
+
+      function updateKnowDaysLabel() {
+        const slider = document.getElementById('know-days');
+        const label = document.getElementById('know-days-label');
+        if (!slider || !label) return;
+        const val = Number(slider.value);
+        label.textContent = val === 1 ? '1 Tag' : val + ' Tage';
+      }
+
+      function checkStation1() {
+        try {
+          const inputs = [
+            document.getElementById('port-1'),
+            document.getElementById('port-2'),
+            document.getElementById('port-3')
+          ];
+          const hints = ['hint-port-1', 'hint-port-2', 'hint-port-3'];
+          const djInput = document.getElementById('dj-input');
+          const slider = document.getElementById('yoga-days');
+          const guess = slider ? Number(slider.value) : 21;
+          const diff = Math.abs(guess - 21);
+
+          const seen = new Set();
+          let ok = true;
+
+          inputs.forEach((inp, idx) => {
+            const port = identifyPort(inp ? inp.value : '');
+            if (!port) {
+              setFieldState(inp, false, hints[idx], 'Hafen nicht erkannt.');
+              ok = false;
+            } else if (seen.has(port)) {
+              setFieldState(inp, false, hints[idx], 'Doppelt genannt.');
+              ok = false;
+            } else {
+              seen.add(port);
+              setFieldState(inp, true, hints[idx], '');
+            }
+          });
+
+          const djCompact = normalizeCompact(djInput ? djInput.value : '');
+          const djOk = VALID_DJS.includes(djCompact);
+          setFieldState(djInput, djOk, 'hint-dj', 'DJ-Name passt noch nicht.');
+
+          if (ok && seen.size === 3 && djOk) {
+            markStationSolved(1);
+            setFeedback(
+              'fb-1',
+              'ok',
+              'Stimmt genau! Das Land hat einen Hafen für AIDA – und das Ziel liegt außerhalb von Deutschland. Deine Yoga-Mäuse-Schätzung lag bei ' +
+                guess +
+                ' Tagen (Abweichung: ' +
+                diff +
+                ' Tage). Richtige Antwort: 21 Tage (3 Wochen).'
+            );
+            unlockStation(2);
+          } else {
+            setFeedback('fb-1', 'err', 'Noch nicht ganz. Prüfe die drei Häfen und den DJ-Namen.');
+          }
+        } catch (err) {
+          setFeedback('fb-1', 'err', 'Fehler bei der Prüfung von Station 1.');
+        }
+      }
+
+      function checkStation2() {
+        try {
+          const a1 = document.getElementById('animal-1');
+          const a2 = document.getElementById('animal-2');
+
+          const v1 = normalizeText(a1 ? a1.value : '');
+          const v2 = normalizeText(a2 ? a2.value : '');
+
+          const ok1 = VALID_ANIMAL_1.includes(v1);
+          const ok2 = VALID_ANIMAL_2.includes(v2);
+
+          setFieldState(a1, ok1, 'hint-animal-1', 'Nicht ganz.');
+          setFieldState(a2, ok2, 'hint-animal-2', 'Tipp nutzen: Er hat im Namen den Namen eines Landes.');
+
+          if (ok1 && ok2) {
+            markStationSolved(2);
+            setFeedback(
+              'fb-2',
+              'ok',
+              'Richtig! Als nächster Hinweis auf das Ziel: In der Stadt, in die wir gehen, sind regelmäßig 2,5 Meter große leuchtende Gummienten zu sehen.'
+            );
+            unlockStation(3);
+          } else {
+            setFeedback('fb-2', 'err', 'Noch nicht beide Antworten richtig.');
+          }
+        } catch (err) {
+          setFeedback('fb-2', 'err', 'Fehler bei der Prüfung von Station 2.');
+        }
+      }
+
+      function checkStation3() {
+        try {
+          const pairs = [1, 2, 3, 4, 5];
+          const missing = pairs.filter((p) => !geoSelections[p]);
+          if (missing.length > 0) {
+            setFeedback('fb-3', 'err', 'Bitte wähle bei allen 5 Vergleichen < oder > aus.');
+            return;
+          }
+
+          const wrong = pairs.filter((p) => geoSelections[p] !== GEO_SOLUTIONS[p]);
+          if (wrong.length === 0) {
+            markStationSolved(3);
+            setFeedback(
+              'fb-3',
+              'ok',
+              'Passt! Größen-Tipp: Das gesuchte Land ist ungefähr so groß wie Bhutan (rund 30.500–30.700 km² im Vergleich zu ca. 38.400 km²).'
+            );
+            unlockStation(4);
+          } else {
+            setFeedback('fb-3', 'err', 'Noch nicht ganz – prüfe Vergleich ' + wrong.join(', ') + '.');
+          }
+        } catch (err) {
+          setFeedback('fb-3', 'err', 'Fehler bei der Prüfung von Station 3.');
+        }
+      }
+
+      function checkStation4() {
+        try {
+          const q1 = document.getElementById('flag-q1');
+          const q2 = document.getElementById('flag-q2');
+          const q3 = document.getElementById('flag-q3');
+
+          const ok1 = FLAG_Q1.includes(normalizeText(q1 ? q1.value : ''));
+          const ok2 = FLAG_Q2.includes(normalizeText(q2 ? q2.value : ''));
+          const ok3 = FLAG_Q3.includes(normalizeText(q3 ? q3.value : ''));
+
+          setFieldState(q1, ok1, 'hint-flag-1', 'Das passt noch nicht.');
+          setFieldState(q2, ok2, 'hint-flag-2', 'Tipp: Ein Land mit einem lila/rosa Löwen im Wappen.');
+          setFieldState(q3, ok3, 'hint-flag-3', 'Tipp: Doppel-Wimpel im Himalaya.');
+
+          if (ok1 && ok2 && ok3) {
+            markStationSolved(4);
+            setFeedback('fb-4', 'ok', 'Stark, alle drei Flaggen-Fragen stimmen! Die Flagge des Landes hat wie deine nur 2 Farben ;)');
+            unlockStation(5);
+          } else {
+            setFeedback('fb-4', 'err', 'Noch nicht alle drei Flaggen-Fragen richtig.');
+          }
+        } catch (err) {
+          setFeedback('fb-4', 'err', 'Fehler bei der Prüfung von Station 4.');
+        }
+      }
+
+      function checkStation5() {
+        try {
+          const inp = document.getElementById('travel-seconds');
+          const raw = String(inp ? inp.value : '').trim();
+          const onlyDigits = /^\d+$/.test(raw);
+          const seconds = Number(raw);
+          const ok = onlyDigits && seconds >= 14400 && seconds <= 18000;
+
+          if (!onlyDigits) {
+            setFieldState(inp, false, 'hint-travel-seconds', 'Bitte gib nur Zahlen ein.');
+            setFeedback('fb-5', 'err', 'Im Feld dürfen nur Zahlen stehen.');
+            return;
+          }
+
+          setFieldState(inp, ok, 'hint-travel-seconds', 'Die Zeit liegt zwischen 4 und 5 Stunden (in Sekunden).');
+
+          if (ok) {
+            const slider = document.getElementById('know-days');
+            const guess = slider ? Number(slider.value) : 125;
+            const diff = Math.abs(guess - 138);
+
+            markStationSolved(5);
+            setFeedback(
+              'fb-5',
+              'ok',
+              'Ich habe mir gedacht, wir fahren ab Dorndorf (ich fahre). Ab da brauchen wir ca. 5 1/2 Stunden. Außerdem kennen wir uns seit 138 Tagen :) (Deine Schätzung: ' +
+                guess +
+                ' Tage, Abweichung: ' +
+                diff +
+                ' Tage.)'
+            );
+            unlockStation(6);
+          } else {
+            setFeedback('fb-5', 'err', 'Noch nicht ganz – rechne 4 bis 5 Stunden in Sekunden um.');
+          }
+        } catch (err) {
+          setFeedback('fb-5', 'err', 'Fehler bei der Prüfung von Station 5.');
+        }
+      }
+
+      function checkStation6() {
+        try {
+          const inp1 = document.getElementById('stuttgart-food');
+          const inp3 = document.getElementById('langos-topping');
+
+          const ok1 = VALID_STUTTGART_FOOD.includes(normalizeText(inp1 ? inp1.value : ''));
+          const val3 = normalizeText(inp3 ? inp3.value : '');
+          const ok3 = val3.length >= 3 && VALID_LANGOS_TOPPINGS.some((t) => val3.includes(t));
+
+          setFieldState(inp1, ok1, 'hint-stuttgart-food', 'Noch nicht ganz – probier mal den Tipp oben.');
+          setFieldState(inp3, ok3, 'hint-langos-topping', 'Noch nicht ganz – versuch es mit einer anderen Zutat.');
+
+          if (ok1 && ok3) {
+            markStationSolved(6);
+            setFeedback(
+              'fb-6',
+              'ok',
+              'Richtig! Das Land, in das wir gehen, ist für seine Pralinen bekannt. Mama meinte schon, dass ich dann unbedingt welche mitbringen soll haha. Jetzt sollte zumindest mal das Land klar sein.'
+            );
+            unlockStation(7);
+          } else {
+            setFeedback('fb-6', 'err', 'Noch nicht beide Antworten richtig.');
+          }
+        } catch (err) {
+          setFeedback('fb-6', 'err', 'Fehler bei der Prüfung von Station 6.');
+        }
+      }
+
+      function checkStation7() {
+        try {
+          const inp = document.getElementById('country-answer');
+          const ok = VALID_COUNTRY.includes(normalizeText(inp ? inp.value : ''));
+
+          setFieldState(inp, ok, 'hint-country-answer', 'Das ist noch nicht das gesuchte Land.');
+
+          if (ok) {
+            markStationSolved(7);
+            setFeedback(
+              'fb-7',
+              'ok',
+              'Richtig! Es geht nach Belgien! Wenn du mir richtig zugehört hast, kenne ich genau 3 Städte in Belgien ... Für uns geht es in die südlichste davon. Da das jetzt echt nicht so viel ist und man da schwer ein großes Rätsel drum machen kann und ich hier jetzt auch schon seit guten 3 1/2 Stunden dran sitze, müsstest du jetzt einfach mal raten haha.'
+            );
+            unlockStation(8);
+          } else {
+            setFeedback('fb-7', 'err', 'Noch nicht ganz – überleg mal, welches Land für seine Pralinen bekannt ist.');
+          }
+        } catch (err) {
+          setFeedback('fb-7', 'err', 'Fehler bei der Prüfung von Station 7.');
+        }
+      }
+
+      function checkStation8() {
+        try {
+          const inp = document.getElementById('city-answer');
+          const ok = VALID_CITY.includes(normalizeText(inp ? inp.value : ''));
+
+          setFieldState(inp, ok, 'hint-city-answer', 'Das ist noch nicht die gesuchte Stadt.');
+
+          if (ok) {
+            markStationSolved(8);
+            setFeedback(
+              'fb-8',
+              'ok',
+              'Ja was?! Wie bist du da drauf gekommen?? Hätte ich nicht geschafft. Ich weiß nicht, ob ich gerade neben dir sitze, aber wenn, dann ist es bisschen komisch, dass du das gerade liest – aber egal. Ich hab mir auch überlegt, dass wir 3 Tage (2 Nächte) gehen. Datum habe ich noch nichts Festes. Das wollte ich noch mit dir besprechen, aber habe mir überlegt, dass wir das in den Osterferien machen. Wenn ich mich richtig erinnere, hat da deine Mutter auch Geburtstag – und dann einfach so, dass es noch bei dir mit der Arbeit passt. Wenn das nicht gehen sollte, dann finden wir aber noch einen anderen Termin. Appartement hab ich schon was im Auge, aber wenn du sagst lieber Hotel, könnte ich da auch noch was raussuchen :) Dachte nur, ist etwas entspannter als in einem Hotel ...'
+            );
+            launchConfetti();
+          } else {
+            setFeedback('fb-8', 'err', 'Noch nicht ganz – rate einfach noch mal!');
+          }
+        } catch (err) {
+          setFeedback('fb-8', 'err', 'Fehler bei der Prüfung von Station 8.');
+        }
+      }
+
+      function runDecoder() {
+        const inp = document.getElementById('vig-decode-input');
+        const out = document.getElementById('vig-decode-output');
+        if (inp && out) {
+          out.textContent = decryptVigenere(inp.value, 'ENTE');
+        }
+      }
+
+      function skipCurrentStation() {
+        let currentStation = 1;
+        for (let i = 8; i >= 1; i--) {
+          const el = document.getElementById('station-' + i);
+          if (el && el.classList.contains('active')) {
+            const statusEl = document.getElementById('status-' + i);
+            const isSolved = statusEl && statusEl.textContent === 'Gelöst';
+            if (!isSolved) {
+              currentStation = i;
+              break;
+            }
+            currentStation = i + 1;
+            break;
+          }
+        }
+
+        markStationSolved(currentStation);
+
+        if (currentStation < 8) {
+          unlockStation(currentStation + 1);
+        } else if (currentStation === 8) {
+          launchConfetti();
+        }
+      }
+
+      function launchConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const colors = ['#38bdf8', '#818cf8', '#34d399', '#f472b6', '#facc15', '#ffffff'];
+        const particles = Array.from({ length: 120 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * canvas.height * 0.5,
+          w: 6 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.2 + Math.random() * 4.2,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1
+        }));
+
+        let frame = 0;
+        function tick() {
+          frame++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = 0;
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vRot;
+            if (frame > 120) p.alpha = Math.max(0, p.alpha - 0.016);
+            if (p.alpha > 0 && p.y < canvas.height + 30) {
+              alive++;
+              ctx.save();
+              ctx.globalAlpha = p.alpha;
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              ctx.restore();
+            }
+          }
+          if (alive > 0 && frame < 240) {
+            requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function bindEvents() {
+        const yogaSlider = document.getElementById('yoga-days');
+        if (yogaSlider) {
+          yogaSlider.addEventListener('input', updateYogaLabel);
+          yogaSlider.addEventListener('change', updateYogaLabel);
+          updateYogaLabel();
+        }
+
+        const knowSlider = document.getElementById('know-days');
+        if (knowSlider) {
+          knowSlider.addEventListener('input', updateKnowDaysLabel);
+          knowSlider.addEventListener('change', updateKnowDaysLabel);
+          updateKnowDaysLabel();
+        }
+
+        const travelInput = document.getElementById('travel-seconds');
+        if (travelInput) {
+          travelInput.addEventListener('input', () => {
+            travelInput.value = travelInput.value.replace(/\D/g, '');
+          });
+        }
+
+        document.querySelectorAll('.geo-op-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pair = Number(btn.dataset.geoPair);
+            const op = btn.dataset.op;
+            geoSelections[pair] = op;
+
+            document.querySelectorAll('.geo-op-btn[data-geo-pair="' + pair + '"]').forEach((peer) => {
+              const isSelected = peer === btn;
+              peer.classList.toggle('border-cyan-400', isSelected);
+              peer.classList.toggle('bg-cyan-500/20', isSelected);
+              peer.classList.toggle('text-cyan-200', isSelected);
+              peer.classList.toggle('border-slate-700', !isSelected);
+              peer.classList.toggle('bg-slate-800/90', !isSelected);
+              peer.classList.toggle('text-slate-200', !isSelected);
+            });
+          });
+        });
+
+        document.getElementById('btn-check-1')?.addEventListener('click', checkStation1);
+        document.getElementById('btn-check-2')?.addEventListener('click', checkStation2);
+        document.getElementById('btn-check-3')?.addEventListener('click', checkStation3);
+        document.getElementById('btn-check-4')?.addEventListener('click', checkStation4);
+        document.getElementById('btn-check-5')?.addEventListener('click', checkStation5);
+        document.getElementById('btn-check-6')?.addEventListener('click', checkStation6);
+        document.getElementById('btn-check-7')?.addEventListener('click', checkStation7);
+        document.getElementById('btn-check-8')?.addEventListener('click', checkStation8);
+        document.getElementById('btn-hint-2')?.addEventListener('click', () => {
+          document.getElementById('hint-panel-2')?.classList.toggle('open');
+        });
+        document.getElementById('btn-hint-6')?.addEventListener('click', () => {
+          document.getElementById('hint-panel-6')?.classList.toggle('open');
+        });
+
+        const enterMap = [
+          ['port-1', checkStation1],
+          ['port-2', checkStation1],
+          ['port-3', checkStation1],
+          ['dj-input', checkStation1],
+          ['animal-1', checkStation2],
+          ['animal-2', checkStation2],
+          ['flag-q1', checkStation4],
+          ['flag-q2', checkStation4],
+          ['flag-q3', checkStation4],
+          ['travel-seconds', checkStation5],
+          ['stuttgart-food', checkStation6],
+          ['goteborg-item', checkStation6],
+          ['langos-topping', checkStation6],
+          ['country-answer', checkStation7],
+          ['city-answer', checkStation8]
+        ];
+
+        enterMap.forEach(([id, fn]) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                fn();
+              }
+            });
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindEvents);
+      } else {
+        bindEvents();
+      }
+    })();
+  </script>
+</body>
+</html>
